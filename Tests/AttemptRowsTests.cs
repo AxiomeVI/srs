@@ -21,6 +21,10 @@ public class AttemptRowsTests {
     private static void Add(AttemptRows rows, string room, params SegmentRule[] closed) =>
         rows.Add(closed.Select(Record).ToList(), room, NoBerries);
 
+    private static void AddTimed(AttemptRows rows, string room, params (SegmentRule Rule, long Ticks)[] closed) =>
+        rows.Add(closed.Select(entry => new SegmentRecord(entry.Rule, entry.Ticks, SaveAndQuitNote.Without)).ToList(),
+            room, NoBerries);
+
     private static string[] Names(AttemptRows rows) => rows.Rows.Select(entry => entry.Record.Rule.Name).ToArray();
 
     [Fact]
@@ -34,31 +38,35 @@ public class AttemptRowsTests {
         Assert.Equal("9", rows.LatestRoom);
     }
 
-    // of several segments, only the most specific is shown
+    // segments closing with one time ran the same stretch: only the most
+    // specific is shown
     [Fact]
-    public void OnlyTheMostSpecificSegmentIsShown() {
+    public void OfSegmentsWithOneTimeOnlyTheMostSpecificIsShown() {
         AttemptRows rows = new();
         Add(rows, "9", Rule("Chasm"), Rule("Chasm Heart", Collectibles.Heart));
 
         Assert.Equal(["Chasm Heart"], Names(rows));
     }
 
-    // the piece run since a Save and Quit, closing under a wider row, is one
-    // step back from it
+    // 7A's Nodraft closes with 3000m, which holds it: both are shown, the
+    // shorter first, so the rows show the wider and step back to the piece
     [Fact]
-    public void AHeartRespawnPieceClosingUnderAWiderRowGoesFirst() {
+    public void SegmentsWithDifferentTimesAreEachShownShortestFirst() {
         AttemptRows rows = new();
-        Add(rows, "9", Rule("Crossing", Collectibles.Heart), Rule("Heart to RTM", setup: StartSetup.HeartRespawn));
+        AddTimed(rows, "g-03", (Rule("3000m"), 900), (Rule("Nodraft"), 300), (Rule("ARB 3000m"), 900),
+            (Rule("ARB Nodraft"), 300), (Rule("IL", chapterRun: true), 5000));
 
-        Assert.Equal(["Heart to RTM", "Crossing"], Names(rows));
+        Assert.Equal(["Nodraft", "3000m", "IL"], Names(rows));
     }
 
+    // the piece run since a Save and Quit closes inside the wider row: one
+    // step back from it
     [Fact]
-    public void AHeartRespawnPieceShownAloneIsNotAddedTwice() {
+    public void ASegmentClosingInsideAWiderOneGoesFirst() {
         AttemptRows rows = new();
-        Add(rows, "9", Rule("Heart to RTM", setup: StartSetup.HeartRespawn));
+        AddTimed(rows, "9", (Rule("Crossing", Collectibles.Heart), 800), (Rule("Heart to RTM", setup: StartSetup.HeartRespawn), 200));
 
-        Assert.Equal(["Heart to RTM"], Names(rows));
+        Assert.Equal(["Heart to RTM", "Crossing"], Names(rows));
     }
 
     [Fact]

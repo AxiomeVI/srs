@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Celeste.Mod.SpeedrunSheet;
 
 /// The rows above the timer: the segments closed with a time since the
-/// attempt started, oldest first, each with its serial. A frame adds its most
-/// specific segment (after the Heart Respawn piece closing under it, if any),
-/// then its most specific chapter run. A load or a level from the loader
+/// attempt started, oldest first, each with its serial. A frame adds the most
+/// specific segment of each time that closed, shortest first, then its most
+/// specific chapter run. A load or a level from the loader
 /// empties it, except a re-entry and a death that zeroes the clock with a
 /// chapter row kept. A finished run's rows stay up until the next record
 /// (keptSerial). The HUD's tier rows show the last and step back from it.
@@ -34,21 +35,22 @@ internal sealed class AttemptRows {
     public void Add(List<SegmentRecord> records, string room, Func<SegmentRule, IReadOnlyCollection<string>> berriesOf) {
         LatestRoom = room;
         rows.RemoveAll(entry => entry.Serial <= keptSerial);
-        // a chapter run closes with a segment: the segment first, so the rows
-        // show the chapter run and step back to the segment
-        List<SegmentRule> rules = records.ConvertAll(record => record.Rule);
-        foreach (bool chapterRun in (bool[])[false, true]) {
-            if (Specificity.MostSpecific(rules, chapterRun, berriesOf) is >= 0 and int shown) {
-                // the piece run since a Save and Quit, closing under a wider row:
-                // one step back from it
-                List<SegmentRecord> pieces = records.FindAll(record => record.Rule.Setup == StartSetup.HeartRespawn);
-                if (!chapterRun && rules[shown].Setup != StartSetup.HeartRespawn
-                    && Specificity.MostSpecific(pieces.ConvertAll(record => record.Rule), false, berriesOf) is >= 0 and int piece) {
-                    rows.Add((pieces[piece], ++LatestSerial));
-                }
+        // one row per time (the most specific of the segments closing with it),
+        // shortest first so the widest is on top
+        foreach (IGrouping<long, SegmentRecord> sameTime in records.Where(record => !record.Rule.ChapterRun)
+                     .GroupBy(record => record.Ticks).OrderBy(group => group.Key)) {
+            AddMostSpecific(sameTime.ToList(), false, berriesOf);
+        }
 
-                rows.Add((records[shown], ++LatestSerial));
-            }
+        // a chapter run closes with a segment: after it, so the rows show the
+        // chapter run and step back to the segment
+        AddMostSpecific(records, true, berriesOf);
+    }
+
+    private void AddMostSpecific(List<SegmentRecord> records, bool chapterRun,
+        Func<SegmentRule, IReadOnlyCollection<string>> berriesOf) {
+        if (Specificity.MostSpecific(records.ConvertAll(record => record.Rule), chapterRun, berriesOf) is >= 0 and int shown) {
+            rows.Add((records[shown], ++LatestSerial));
         }
     }
 
