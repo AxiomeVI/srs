@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v4.5.2 — 2026-12-07
 
 - **Every segment that ends on the same frame gets its own row above the timer.** When a shorter segment ends together with a longer one that contains it, both are shown, the shorter one first, and Cycle Shown Segment steps back through them. A 7A run from 3000m now shows `Downdraft`, `Updraft`, `Nodraft` and `3000m` (4/4) instead of skipping `Nodraft`. 1A's ARB and FC rows that end on the heart or the Return to Map behave the same way. Rows that cover the same stretch with different requirements, such as `Crossing` and `Crossing Heart`, still show as one row: the most specific. Recorded times and the export do not change.
 
