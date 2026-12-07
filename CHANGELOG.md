@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Every segment that ends on the same frame gets its own row above the timer.** When a shorter segment ends together with a longer one that contains it, both are shown, the shorter one first, and Cycle Shown Segment steps back through them. A 7A run from 3000m now shows `Downdraft`, `Updraft`, `Nodraft` and `3000m` (4/4) instead of skipping `Nodraft`. 1A's ARB and FC rows that end on the heart or the Return to Map behave the same way. Rows that cover the same stretch with different requirements, such as `Crossing` and `Crossing Heart`, still show as one row: the most specific. Recorded times and the export do not change.
+
 ## v4.5.1 — 2026-11-25
 
 - **A row started from a savestate no longer counts an extra frame.** With SpeedrunTool's "freeze after load" Off, a row started from a savestate recorded one frame more than chapter time. It now equals chapter time, whatever that setting.

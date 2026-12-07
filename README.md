@@ -18,7 +18,7 @@ Differences of 0.1 s or less are shown in frames, 17 ms each, so a PB by three f
 
 Like on the sheet, you need to be strictly under a threshold to get that tier. Gold is the best you can get. The WR column is only there for reference, so a Gold time has nothing left to chase and shows no gap.
 
-The lines stay until you leave the room or make or load a savestate, and only while the room timer is visible. If you finish a chapter and come back to one of its checkpoints from the map, they're still there. When several segments end at the same time, srs shows the most specific one.
+The lines stay until you leave the room or make or load a savestate, and only while the room timer is visible. If you finish a chapter and come back to one of its checkpoints from the map, they're still there. When several segments end on the same frame and cover the same stretch, srs shows the most specific one. A shorter segment that ends inside a longer one gets its own line, and Cycle Shown Segment steps back to it.
 
 You can turn each piece off in Mod Options: checkpoint name, time, tier name (the time stays colored), PB improvement and the gap to the next tier.
 
